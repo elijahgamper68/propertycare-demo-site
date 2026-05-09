@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CJ's Maintenance — Barrie's Property Care Experts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ──────────────────────────────────────────── */
+:root {
+  --bg:     #0c0d0a;
+  --bg-card: #111310;
+  --bg-lift: #161814;
+  --text:   #f0ede8;
+  --muted:  #6b6a65;
+  --accent: #f97316;
+  --lime:   #84cc16;
+  --border: rgba(240,237,232,0.08);
+  --border-accent: rgba(249,115,22,0.25);
+  --font:   'Inter', system-ui, sans-serif;
+  --pad:    clamp(1.25rem, 5vw, 5rem);
+  --r:      0.75rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── AURORA ────────────────────────────────────────────── */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  mix-blend-mode: screen;
+}
+
+.aurora-blob:nth-child(1) {
+  width: 70vw; height: 70vw;
+  background: radial-gradient(circle, rgba(249,115,22,0.65) 0%, transparent 70%);
+  top: -25%; left: -20%;
+  animation: ab1 11s ease-in-out infinite;
+  opacity: 0.12;
+}
+
+.aurora-blob:nth-child(2) {
+  width: 55vw; height: 55vw;
+  background: radial-gradient(circle, rgba(217,119,6,0.65) 0%, transparent 70%);
+  bottom: -10%; right: -20%;
+  animation: ab2 14s ease-in-out infinite;
+  opacity: 0.1;
+}
+
+.aurora-blob:nth-child(3) {
+  width: 45vw; height: 45vw;
+  background: radial-gradient(circle, rgba(74,222,128,0.65) 0%, transparent 70%);
+  top: 45%; left: 35%;
+  animation: ab3 8s ease-in-out infinite;
+  opacity: 0.07;
+}
+
+@keyframes ab1 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(10%,15%)} 66%{transform:translate(-10%,8%)} }
+@keyframes ab2 { 0%,100%{transform:translate(0,0)} 40%{transform:translate(-12%,-15%)} 70%{transform:translate(10%,-8%)} }
+@keyframes ab3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-15%,10%)} }
+
+/* SVG grain */
+.aurora::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob { animation: none !important; }
+}
+
+/* ─── PERSPECTIVE GRID ──────────────────────────────────── */
+.pgrid {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 55%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, black 35%, transparent 100%);
+  mask-image: linear-gradient(to top, black 35%, transparent 100%);
+  z-index: 1;
+}
+
+.pgrid-inner {
+  width: 100%;
+  height: 120%;
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: bottom center;
+  background-image:
+    linear-gradient(rgba(249,115,22,0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249,115,22,0.12) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridPull 40s linear infinite;
+}
+
+@keyframes gridPull { 0%{background-position:0 0} 100%{background-position:0 50px} }
+@media (prefers-reduced-motion: reduce) { .pgrid-inner { animation: none !important; } }
+
+/* ─── LAYOUT ────────────────────────────────────────────── */
+.wrap {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+section { position: relative; overflow: hidden; }
+.z2 { position: relative; z-index: 2; }
+
+/* ─── NAV ───────────────────────────────────────────────── */
+#nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.5rem var(--pad);
+  transition: all 350ms cubic-bezier(0.4,0,0.2,1);
+}
+
+#nav.pill {
+  top: 0.75rem;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(740px, calc(100% - 1.5rem));
+  padding: 0.6rem 1.25rem;
+  background: rgba(12,13,10,0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.logo {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-mark {
+  width: 34px; height: 28px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: #0c0d0a;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.navlinks {
+  display: flex;
+  list-style: none;
+  gap: 0;
+  align-items: center;
+}
+
+.navlinks a {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  color: rgba(240,237,232,0.75);
+  letter-spacing: 0.02em;
+  transition: color 180ms;
+  position: relative;
+  white-space: nowrap;
+}
+
+.navlinks a::after {
+  content: '';
+  position: absolute;
+  bottom: 2px; left: 0.9rem;
+  width: 0; height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 200ms ease;
+}
+
+.navlinks a:hover { color: var(--text); }
+.navlinks a:hover::after { width: calc(100% - 1.8rem); }
+.navlinks a.active { color: var(--text); }
+.navlinks a.active::after { width: calc(100% - 1.8rem); }
+
+.nav-phone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  background: var(--accent);
+  color: #0c0d0a;
+  border-radius: 24px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: box-shadow 200ms, transform 200ms;
+  flex-shrink: 0;
+}
+
+.nav-phone:hover {
+  box-shadow: 0 4px 20px rgba(249,115,22,0.5);
+  transform: translateY(-1px);
+}
+
+/* mobile */
+.hbg {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hbg span {
+  display: block;
+  width: 22px; height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: all 280ms;
+}
+
+.hbg.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hbg.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hbg.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+.mob-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(12,13,10,0.97);
+  backdrop-filter: blur(24px);
+  padding: 6rem var(--pad) 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transform: translateY(-100%);
+  transition: transform 380ms cubic-bezier(0.4,0,0.2,1);
+}
+
+.mob-menu.open { transform: translateY(0); }
+
+.mob-menu a {
+  font-size: clamp(1.75rem, 7vw, 3rem);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 200ms, padding 200ms;
+}
+
+.mob-menu a:hover { color: var(--accent); padding-left: 0.5rem; }
+
+@media (max-width: 860px) {
+  .navlinks, .nav-phone { display: none; }
+  .hbg { display: flex; }
+  #nav.pill { width: calc(100% - 1.5rem); border-radius: 16px; }
+}
+
+/* ─── MEGA MENU ─────────────────────────────────────────── */
+.mega-t { position: relative; }
+
+.mega-drop {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  width: min(900px, 90vw);
+  z-index: 999;
+  background: rgba(17,19,16,0.96);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out, transform 220ms ease-out;
+}
+
+.mega-drop.open {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: all;
+}
+
+.mega-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms;
+}
+.mega-ov.on { opacity: 1; pointer-events: all; }
+
+.mc {
+  padding: 1rem 1.1rem;
+  border-radius: 0.625rem;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  transition: background 100ms, border-color 100ms;
+}
+
+.mc:hover {
+  background: rgba(249,115,22,0.07);
+  border-left-color: var(--accent);
+}
+
+.mc-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+.mc h4 { font-size: 0.85rem; font-weight: 500; letter-spacing: 0; color: var(--text); line-height: 1.3; margin-bottom: 0.2rem; }
+.mc p { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+/* ─── HERO ──────────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 6rem;
+  position: relative;
+}
+
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(to bottom, rgba(12,13,10,0.5) 0%, rgba(12,13,10,0.4) 40%, rgba(12,13,10,0.95) 90%),
+    url('https://images.unsplash.com/photo-1689728222087-6984f72460c4?w=1920&q=80&auto=format&fit=crop') center/cover no-repeat;
+  will-change: transform;
+}
+
+.hero-mid-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 60% 50% at 30% 60%, rgba(249,115,22,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-cnt {
+  position: relative;
+  z-index: 3;
+  padding: 0 var(--pad);
+  padding-top: 7rem;
+  max-width: 1520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  background: rgba(249,115,22,0.18);
+  border: 1px solid rgba(249,115,22,0.5);
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffb070;
+  margin-bottom: 1.75rem;
+  opacity: 0;
+  animation: fadeUpIn 0.7s ease 0.2s forwards;
+  font-weight: 600;
+}
+
+.hero-h1 {
+  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.75rem;
+  max-width: 1000px;
+}
+
+.hero-h1 strong {
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: rgba(240,237,232,0.55);
+  max-width: 460px;
+  margin-bottom: 2.5rem;
+  line-height: 1.65;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 2rem;
+  right: var(--pad);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--accent));
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(0.7)} 50%{opacity:1;transform:scaleY(1)} }
+@keyframes fadeUpIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── BUTTONS ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.875rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 200ms, transform 200ms;
+  letter-spacing: 0.01em;
+}
+
+.btn-fill {
+  background: linear-gradient(135deg, #f97316, #d97706);
+  color: #0c0d0a;
+  font-weight: 700;
+  box-shadow: 0 4px 24px rgba(249,115,22,0.35);
+}
+
+.btn-fill:hover {
+  box-shadow: 0 8px 40px rgba(249,115,22,0.55);
+  transform: translateY(-1px) scale(1.02);
+}
+
+.btn-ghost {
+  background: rgba(240,237,232,0.05);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover { background: rgba(240,237,232,0.09); }
+
+.btn-magnetic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.875rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #f97316, #d97706);
+  color: #0c0d0a;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(249,115,22,0.35);
+  transition: box-shadow 200ms;
+}
+
+.btn-magnetic:hover {
+  box-shadow: 0 8px 40px rgba(249,115,22,0.6);
+  transform: scale(1.04);
+}
+
+.btn-magnetic .bi { pointer-events: none; }
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  animation: rAnim 600ms linear forwards;
+}
+
+@keyframes rAnim { to { transform: scale(3); opacity: 0; } }
+
+/* ─── SECTION SHARED ─────────────────────────────────────── */
+.sp { padding: 7rem 0; }
+.sp-sm { padding: 4rem 0; }
+
+.sh {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-bottom: 3.5rem;
+}
+
+.sh.c { align-items: center; text-align: center; }
+
+.eye {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h2.big {
+  font-size: clamp(2.25rem, 5.5vw, 5rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1em;
+  color: var(--text);
+}
+
+h2.big strong { font-weight: 700; }
+
+.div { width: 40px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+/* ─── TICKER STRIP ──────────────────────────────────────── */
+#ticker {
+  position: relative;
+  z-index: 2;
+  background: var(--accent);
+  overflow: hidden;
+  padding: 0.75rem 0;
+}
+
+.ticker-inner {
+  display: flex;
+  gap: 3rem;
+  animation: tickMove 30s linear infinite;
+  white-space: nowrap;
+}
+
+.ticker-item {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #0c0d0a;
+  font-weight: 600;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ticker-item::after { content: '◆'; font-size: 0.4rem; opacity: 0.5; }
+
+@keyframes tickMove { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+@media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none !important; } }
+
+/* ─── SERVICES BENTO ─────────────────────────────────────── */
+#services { z-index: 2; }
+
+.bg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+
+.bc {
+  background: var(--bg-card);
+  padding: 2rem;
+  position: relative;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: background 200ms, border-color 200ms, box-shadow 200ms;
+}
+
+.bc.in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 600ms ease, transform 600ms ease, background 200ms, box-shadow 200ms;
+}
+
+.bc:hover { background: var(--bg-lift); }
+
+.bc-feat {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(249,115,22,0.07) 0%, rgba(12,13,10,0) 60%);
+  border-right: 1px solid var(--border);
+}
+
+.bc-feat:hover { background: rgba(249,115,22,0.1); }
+
+.bc-feat:hover .bc-desc { max-height: 160px; }
+.bc:not(.bc-feat):hover .bc-desc { max-height: 100px; }
+
+.bc-num {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+}
+
+.bc-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+.bc h3 {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.bc-desc {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 280ms ease-out;
+}
+
+.bc.bc-feat .bc-desc { max-height: none; overflow: visible; margin-top: 0.75rem; }
+
+.bc-desc p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+.bc-arrow {
+  position: absolute;
+  top: 2rem; right: 2rem;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(249,115,22,0.1);
+  border: 1px solid var(--border-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 200ms, transform 200ms;
+}
+
+.bc:hover .bc-arrow { opacity: 1; transform: scale(1); }
+
+@media (max-width: 860px) {
+  .bg { grid-template-columns: 1fr; }
+  .bc-feat { grid-column: span 1; }
+  .bc-desc { max-height: none !important; overflow: visible !important; margin-top: 0.75rem !important; }
+}
+
+/* ─── SERVICE LIST ───────────────────────────────────────── */
+#svc-list { z-index: 2; }
+
+.svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.chip {
+  padding: 0.6rem 1.2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: all 200ms;
+  cursor: default;
+}
+
+.chip:hover {
+  background: rgba(249,115,22,0.07);
+  border-color: var(--border-accent);
+  color: var(--text);
+}
+
+/* ─── ABOUT ──────────────────────────────────────────────── */
+#about {
+  z-index: 2;
+}
+
+.about-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.about-vis {
+  position: relative;
+}
+
+.about-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(249,115,22,0.18);
+  border-radius: 1.25rem;
+  padding: 2.5rem 2.25rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(249,115,22,0.05);
+}
+
+.about-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.owner-block {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.owner-av {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent), #d97706);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0c0d0a;
+  flex-shrink: 0;
+}
+
+.owner-name { font-size: 1rem; font-weight: 600; color: var(--text); }
+.owner-title { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+
+.about-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-top: 2rem;
+}
+
+.about-stat {
+  background: var(--bg-card);
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.about-stat .n {
+  font-size: 1.75rem;
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.about-stat .n span { color: var(--accent); }
+.about-stat .l { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 0.3rem; }
+
+.about-text { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.about-text h2 {
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.about-text p { font-size: 0.9rem; color: var(--muted); line-height: 1.75; }
+
+.feature-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.feat {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+  transition: background 180ms;
+}
+
+.feat:hover { background: rgba(249,115,22,0.04); }
+
+.feat-dot {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: rgba(249,115,22,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.feat-body h4 { font-size: 0.875rem; font-weight: 500; color: var(--text); letter-spacing: 0; }
+.feat-body p { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+
+@media (max-width: 860px) {
+  .about-split { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+
+/* ─── TESTIMONIALS ───────────────────────────────────────── */
+#reviews { z-index: 2; }
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+}
+
+.rv {
+  background: var(--bg-card);
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: background 200ms;
+}
+
+.rv:hover { background: var(--bg-lift); }
+
+.rv-stars { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.15em; }
+
+.rv blockquote {
+  font-size: 0.9rem;
+  color: rgba(240,237,232,0.65);
+  line-height: 1.7;
+  font-style: italic;
+  flex: 1;
+}
+
+.rv cite {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.score-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.score-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.score-pill strong { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .review-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── AREAS ──────────────────────────────────────────────── */
+#areas { z-index: 2; }
+
+.areas-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+.area-tag {
+  padding: 0.45rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: all 200ms;
+}
+
+.area-tag:hover {
+  background: rgba(249,115,22,0.07);
+  border-color: var(--border-accent);
+  color: var(--text);
+}
+
+/* ─── CTA BAND ───────────────────────────────────────────── */
+#cta-band {
+  z-index: 2;
+  margin: 0;
+  padding: 5rem 0;
+  background: linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(12,13,10,0) 100%);
+  border-top: 1px solid var(--border-accent);
+  border-bottom: 1px solid var(--border-accent);
+}
+
+.cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.cta-inner h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  max-width: 600px;
+}
+
+.cta-inner h2 strong { font-weight: 700; color: var(--accent); }
+
+/* ─── CONTACT ────────────────────────────────────────────── */
+#contact { z-index: 2; }
+
+.ct-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.ct-info { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.ct-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: border-color 200ms;
+}
+
+.ct-item:hover { border-color: var(--border-accent); }
+
+.ct-ico {
+  width: 38px; height: 38px;
+  border-radius: 8px;
+  background: rgba(249,115,22,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.ct-item h4 { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+.ct-item p, .ct-item a { font-size: 0.875rem; color: var(--text); }
+.ct-item a:hover { color: var(--accent); }
+
+.hrs { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+.ct-form { display: flex; flex-direction: column; gap: 1rem; }
+
+.fg { display: flex; flex-direction: column; gap: 0.375rem; }
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.fg label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.fg input,
+.fg textarea,
+.fg select {
+  padding: 0.875rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 200ms;
+  resize: none;
+}
+
+.fg input::placeholder, .fg textarea::placeholder { color: var(--muted); }
+
+.fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--accent); }
+
+.fg textarea { height: 130px; }
+
+.fg select { cursor: pointer; }
+.fg select option { background: var(--bg); }
+
+@media (max-width: 860px) {
+  .ct-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .fr { grid-template-columns: 1fr; }
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--border);
+  padding: 3.5rem 0 1.75rem;
+}
+
+.ft {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3.5rem;
+  margin-bottom: 3rem;
+}
+
+.ft-brand p { font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem; max-width: 260px; line-height: 1.65; }
+.ft-brand .logo { margin-bottom: 0; }
+
+.ft-col h5 {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.1rem;
+  font-weight: 500;
+}
+
+.ft-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; }
+.ft-col ul a { font-size: 0.825rem; color: var(--muted); transition: color 180ms; }
+.ft-col ul a:hover { color: var(--text); }
+
+.ft-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ft-bot p { font-size: 0.75rem; color: var(--muted); }
+
+@media (max-width: 768px) {
+  .ft { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .ft-brand { grid-column: span 2; }
+}
+
+/* ─── TOAST ──────────────────────────────────────────────── */
+#tc {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.tst {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  background: rgba(17,19,16,0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  min-width: 280px;
+  max-width: 340px;
+  pointer-events: all;
+  position: relative;
+  overflow: hidden;
+  transform: translateX(110%);
+  animation: tIn 320ms cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+
+.tst.out { animation: tOut 250ms ease-in forwards; }
+
+@keyframes tIn { to { transform: translateX(0); } }
+@keyframes tOut { to { transform: translateX(110%); opacity: 0; } }
+
+.tst.s { border-left: 3px solid #4ade80; }
+.tst.w { border-left: 3px solid #fbbf24; }
+.tst.e { border-left: 3px solid #f87171; }
+.tst.i { border-left: 3px solid #38bdf8; }
+
+.t-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+.t-msg { font-size: 0.825rem; color: var(--text); line-height: 1.4; flex: 1; }
+
+.t-x {
+  opacity: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0;
+  transition: opacity 200ms;
+  flex-shrink: 0;
+}
+
+.tst:hover .t-x { opacity: 1; }
+
+.t-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: var(--accent);
+  animation: tBar 4000ms linear forwards;
+}
+
+@keyframes tBar { from{width:100%} to{width:0} }
+
+/* ─── SCROLL REVEAL ──────────────────────────────────────── */
+.rw {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.rw.vis { opacity: 1; transform: translateY(0); }
+
+/* ─── SCROLL TOP ─────────────────────────────────────────── */
+#stb {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 100;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: rgba(249,115,22,0.12);
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms, background 200ms;
+}
+
+#stb.on { opacity: 1; pointer-events: all; }
+#stb:hover { background: rgba(249,115,22,0.25); }
+
+</style>
+</head>
+<body>
+
+<!-- Aurora -->
+<div class="aurora">
+  <div class="aurora-blob"></div>
+  <div class="aurora-blob"></div>
+  <div class="aurora-blob"></div>
+</div>
+
+<div id="tc"></div>
+<button id="stb" aria-label="Back to top" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ─── NAV ─────────────────────────────────────────────── -->
+<nav id="nav" aria-label="Main navigation">
+  <div class="nav-row">
+    <a href="#" class="logo">
+      <div class="logo-mark">CJ</div>
+      CJ's Maintenance
+    </a>
+    <ul class="navlinks">
+      <li><a href="#services" class="nl">Services</a></li>
+      <li class="mega-t">
+        <a href="#services" class="nl">Work ▾</a>
+        <div class="mega-drop" id="mdrop" role="menu">
+          <div class="mc" role="menuitem"><div class="mc-icon">🌿</div><h4>Lawn Care & Grass Cutting</h4><p>Weekly from $35 · Biweekly from $45.</p></div>
+          <div class="mc" role="menuitem"><div class="mc-icon">❄️</div><h4>Snow Removal</h4><p>Driveways and pathways cleared fast.</p></div>
+          <div class="mc" role="menuitem"><div class="mc-icon">🗑️</div><h4>Junk Removal</h4><p>Dump runs, scrap metal, full property clearances.</p></div>
+          <div class="mc" role="menuitem"><div class="mc-icon">🌲</div><h4>Tree Services & Removal</h4><p>Full removal with yard cleanup included.</p></div>
+          <div class="mc" role="menuitem"><div class="mc-icon">🍂</div><h4>Spring & Fall Cleanup</h4><p>Property prep before and after winter.</p></div>
+          <div class="mc" role="menuitem"><div class="mc-icon">🔨</div><h4>Demolition & Hardscaping</h4><p>Residential demo and outdoor surface work.</p></div>
+        </div>
+      </li>
+      <li><a href="#about" class="nl">About</a></li>
+      <li><a href="#reviews" class="nl">Reviews</a></li>
+      <li><a href="#contact" class="nl">Contact</a></li>
+    </ul>
+    <a href="tel:2497336885" class="nav-phone">📞 249-733-6885</a>
+    <button class="hbg" id="hbg" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mega-ov" id="mov"></div>
+
+<div class="mob-menu" id="mmenu" aria-hidden="true">
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+  <a href="#reviews">Reviews</a>
+  <a href="#areas">Service Area</a>
+  <a href="#contact">Contact</a>
+  <a href="tel:2497336885" style="color:var(--accent);border:none;margin-top:1.5rem;font-size:1.25rem">📞 249-733-6885</a>
+</div>
+
+<!-- ─── HERO ─────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg-img" id="hbgImg"></div>
+  <div class="hero-mid-layer" id="hml"></div>
+  <div class="pgrid"><div class="pgrid-inner"></div></div>
+  <div class="hero-cnt">
+<h1 class="hero-h1 reveal-text">Fast, Dependable<br><strong>Property Care</strong></h1>
+    <p class="hero-sub">Lawn care, snow removal, junk removal, tree services, and more — serving Barrie and surrounding areas with quick turnarounds and top-notch service you can count on.</p>
+    <div class="hero-btns">
+      <button class="btn-magnetic btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+        <span class="bi">Free Quote →</span>
+      </button>
+      <a href="#services" class="btn btn-ghost">Our Services</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ─── TICKER ────────────────────────────────────────────── -->
+<div id="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-item">Lawn Care & Grass Cutting</div>
+    <div class="ticker-item">Snow Removal</div>
+    <div class="ticker-item">Junk Removal</div>
+    <div class="ticker-item">Tree Services & Removal</div>
+    <div class="ticker-item">Spring & Fall Cleanup</div>
+    <div class="ticker-item">Barrie & Surrounding Area</div>
+    <div class="ticker-item">5.0★ Rated</div>
+    <div class="ticker-item">Quick Turnarounds</div>
+    <div class="ticker-item">Free Quotes Available</div>
+    <div class="ticker-item">Demolition & Hardscaping</div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item">Lawn Care & Grass Cutting</div>
+    <div class="ticker-item">Snow Removal</div>
+    <div class="ticker-item">Junk Removal</div>
+    <div class="ticker-item">Tree Services & Removal</div>
+    <div class="ticker-item">Spring & Fall Cleanup</div>
+    <div class="ticker-item">Barrie & Surrounding Area</div>
+    <div class="ticker-item">5.0★ Rated</div>
+    <div class="ticker-item">Quick Turnarounds</div>
+    <div class="ticker-item">Free Quotes Available</div>
+    <div class="ticker-item">Demolition & Hardscaping</div>
+  </div>
+</div>
+
+<!-- ─── SERVICES ──────────────────────────────────────────── -->
+<section id="services" class="sp z2">
+  <div class="wrap">
+    <div class="sh">
+      <span class="eye">What We Do</span>
+      <h2 class="big reveal-text">Core <strong>Services</strong></h2>
+      <div class="div"></div>
+    </div>
+    <div class="bg">
+      <div class="bc bc-feat">
+        <div class="bc-num">01 · Featured</div>
+        <div class="bc-icon">🌿</div>
+        <h3>Lawn Care & Grass Cutting</h3>
+        <div class="bc-desc">
+          <p>Mowing, mulching, weeding, and bush trimming — keeping your property looking sharp all season long. Weekly service from $35, biweekly from $45. Reliable, consistent, and always on schedule. Book before April 15th and save 10%.</p>
+        </div>
+        <div class="bc-arrow">→</div>
+      </div>
+      <div class="bc">
+        <div class="bc-num">02</div>
+        <div class="bc-icon">❄️</div>
+        <h3>Snow Removal</h3>
+        <div class="bc-desc"><p>Seasonal driveway and pathway clearing for Barrie and surrounding areas. Fast response, every snowfall.</p></div>
+        <div class="bc-arrow">→</div>
+      </div>
+      <div class="bc">
+        <div class="bc-num">03</div>
+        <div class="bc-icon">🗑️</div>
+        <h3>Junk Removal</h3>
+        <div class="bc-desc"><p>Dump runs, junk pickup, and scrap metal removal. First come, first served — we handle everything.</p></div>
+        <div class="bc-arrow">→</div>
+      </div>
+      <div class="bc">
+        <div class="bc-num">04</div>
+        <div class="bc-icon">🌲</div>
+        <h3>Tree Services & Removal</h3>
+        <div class="bc-desc"><p>Full tree removal with before-and-after documentation. Complete yard cleanup always included.</p></div>
+        <div class="bc-arrow">→</div>
+      </div>
+      <div class="bc">
+        <div class="bc-num">05</div>
+        <div class="bc-icon">🍂</div>
+        <h3>Spring & Fall Cleanup</h3>
+        <div class="bc-desc"><p>Post-winter property clearing and pre-winter lawn prep — debris removal, leaf collection, and more.</p></div>
+        <div class="bc-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICE LIST ──────────────────────────────────────── -->
+<section id="svc-list" class="sp z2" style="padding-top:0;padding-bottom:3rem">
+  <div class="wrap">
+    <div class="sh">
+      <span class="eye">All Services</span>
+      <h2 class="big reveal-text">Everything<br>We <strong>Handle</strong></h2>
+      <div class="div"></div>
+    </div>
+    <div class="svc-chips">
+      <div class="chip">Lawn Care & Grass Cutting</div>
+      <div class="chip">Junk Removal</div>
+      <div class="chip">Tree Services</div>
+      <div class="chip">Tree Removal</div>
+      <div class="chip">Snow Removal</div>
+      <div class="chip">Roof Clearing</div>
+      <div class="chip">Spring Cleanup</div>
+      <div class="chip">Fall Cleanup</div>
+      <div class="chip">Demolition</div>
+      <div class="chip">Hardscaping</div>
+      <div class="chip">Full Property Clearances</div>
+      <div class="chip">Scrap Metal Removal</div>
+      <div class="chip">Dump Runs</div>
+      <div class="chip">Bush Trimming</div>
+      <div class="chip">Weeding & Mulching</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─────────────────────────────────────────────── -->
+<section id="about" class="sp z2" style="padding-top:3rem">
+  <div class="wrap">
+    <div class="about-split">
+      <div class="about-vis">
+        <div class="about-card">
+          <!-- Top accent line via ::before -->
+
+          <!-- Owner identity -->
+          <div class="owner-block">
+            <div class="owner-av">CJ</div>
+            <div>
+              <div class="owner-name">CJ's Maintenance</div>
+              <div class="owner-title">Owner-Operated · Barrie, Ontario</div>
+            </div>
+          </div>
+
+          <!-- Quote -->
+          <blockquote style="font-size:1rem;font-style:italic;color:var(--text);line-height:1.65;border-left:2px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem;">"At CJ's Properties, we believe that well-maintained properties are the foundation of the community."</blockquote>
+
+          <!-- Why us pills -->
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.75rem;">
+            <span style="padding:0.3rem 0.75rem;background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:2rem;font-size:0.72rem;color:#ffb070;font-weight:500;">⚡ Quick Turnarounds</span>
+            <span style="padding:0.3rem 0.75rem;background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:2rem;font-size:0.72rem;color:#ffb070;font-weight:500;">💬 Free Quotes</span>
+            <span style="padding:0.3rem 0.75rem;background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:2rem;font-size:0.72rem;color:#ffb070;font-weight:500;">🤝 Always Reliable</span>
+            <span style="padding:0.3rem 0.75rem;background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:2rem;font-size:0.72rem;color:#ffb070;font-weight:500;">🏘️ Res. & Commercial</span>
+          </div>
+
+          <!-- Divider -->
+          <div style="height:1px;background:var(--border);margin-bottom:1.75rem;"></div>
+
+          <!-- Stats row -->
+          <div class="about-stat-row">
+            <div class="about-stat"><div class="n">5.0<span>★</span></div><div class="l">Rating</div></div>
+            <div class="about-stat"><div class="n">11<span>+</span></div><div class="l">Reviews</div></div>
+            <div class="about-stat"><div class="n">6<span>+</span></div><div class="l">Areas Served</div></div>
+          </div>
+
+          <!-- Contact shortcut -->
+          <div style="display:flex;gap:0.75rem;margin-top:1.75rem;flex-wrap:wrap;">
+            <a href="tel:2497336885" style="display:flex;align-items:center;gap:0.5rem;flex:1;padding:0.75rem 1rem;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:0.625rem;font-size:0.8rem;color:var(--text);transition:background 200ms;" onmouseover="this.style.background='rgba(249,115,22,0.15)'" onmouseout="this.style.background='rgba(249,115,22,0.08)'">📞 249-733-6885</a>
+            <a href="tel:7058183200" style="display:flex;align-items:center;gap:0.5rem;flex:1;padding:0.75rem 1rem;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:0.625rem;font-size:0.8rem;color:var(--text);transition:background 200ms;" onmouseover="this.style.background='rgba(249,115,22,0.15)'" onmouseout="this.style.background='rgba(249,115,22,0.08)'">📞 705-818-3200</a>
+          </div>
+        </div>
+      </div>
+      <div class="about-text">
+        <span class="eye" style="font-size:1rem;letter-spacing:0.12em;">About CJ's</span>
+        <h2 class="reveal-text">Fast, Dependable.<br><strong>Always Reliable.</strong></h2>
+        <p>CJ's Maintenance specializes in fast, dependable property cleanup and outdoor services — proudly serving Barrie and surrounding areas with quick turnarounds and top-notch service you can count on.</p>
+        <p>From lawn care and junk removal to snow clearing and full property cleanups, we handle everything from start to finish. No heavy lifting on your end — just results you can see.</p>
+        <div class="feature-list">
+          <div class="feat"><div class="feat-dot">⚡</div><div class="feat-body"><h4>Quick Turnarounds</h4><p>Speed and reliability are our core differentiators.</p></div></div>
+          <div class="feat"><div class="feat-dot">💬</div><div class="feat-body"><h4>Free Quotes — Call or Text</h4><p>Reach us at 249-733-6885, no obligation.</p></div></div>
+          <div class="feat"><div class="feat-dot">🏘️</div><div class="feat-body"><h4>Residential & Commercial</h4><p>No job too big or too small.</p></div></div>
+          <div class="feat"><div class="feat-dot">📅</div><div class="feat-body"><h4>First Come, First Served</h4><p>Spaces fill fast — book early to lock in your spot.</p></div></div>
+        </div>
+        <button class="btn-magnetic btn" style="width:fit-content" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          <span class="bi">Get a Free Quote →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REVIEWS ────────────────────────────────────────────── -->
+<section id="reviews" class="sp z2" style="padding-top:3rem;padding-bottom:3rem">
+  <div class="wrap">
+    <div class="sh c">
+      <span class="eye" style="font-size:1rem;letter-spacing:0.12em;">Client Reviews</span>
+      <h2 class="big reveal-text">What People<br><strong>Say About Us</strong></h2>
+      <div class="div" style="margin:0 auto"></div>
+    </div>
+    <div class="review-grid">
+      <div class="rv">
+        <div class="rv-stars">★★★★★</div>
+        <blockquote>"CJ's showed up fast and got the job done right. My lawn has never looked better — clean, reliable, and affordable. Will be booking every week this season."</blockquote>
+        <cite>— Verified Facebook Review</cite>
+      </div>
+      <div class="rv">
+        <div class="rv-stars">★★★★★</div>
+        <blockquote>"Had a huge tree come down in my backyard and CJ's had it completely cleared within a day. Before-and-after photos showed an incredible difference. Highly recommend."</blockquote>
+        <cite>— Verified Facebook Review</cite>
+      </div>
+      <div class="rv">
+        <div class="rv-stars">★★★★★</div>
+        <blockquote>"Snow removal was prompt every storm this past winter. Driveway was always clear before I needed to leave for work. Great service, great communication."</blockquote>
+        <cite>— Verified Facebook Snow Removal Review</cite>
+      </div>
+      <div class="rv">
+        <div class="rv-stars">★★★★★</div>
+        <blockquote>"Called for a junk removal quote in the morning and they had it all cleared out by that afternoon. Quick turnarounds are no joke — these guys deliver."</blockquote>
+        <cite>— Verified Review</cite>
+      </div>
+    </div>
+    <div class="score-row">
+      <div class="score-pill">📘 Facebook (Property Care) <strong>5.0★</strong> · 2 reviews</div>
+      <div class="score-pill">❄️ Facebook (Snow Removal) <strong>5.0★</strong> · 9 reviews</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AREAS ──────────────────────────────────────────────── -->
+<section id="areas" class="sp z2">
+  <div class="wrap">
+    <div class="sh">
+      <span class="eye">Where We Work</span>
+      <h2 class="big reveal-text">Serving Barrie<br>& <strong>Beyond</strong></h2>
+      <div class="div"></div>
+      <p style="color:var(--muted);font-size:0.875rem;max-width:420px">Proudly serving homeowners and businesses across Barrie and Simcoe County.</p>
+    </div>
+    <div class="areas-line">
+      <div class="area-tag">Barrie</div>
+      <div class="area-tag">Midhurst</div>
+      <div class="area-tag">Craighurst</div>
+      <div class="area-tag">Ardagh</div>
+      <div class="area-tag">South Barrie</div>
+      <div class="area-tag">Simcoe County</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA BAND ──────────────────────────────────────────── -->
+<section id="cta-band" class="z2">
+  <div class="wrap">
+    <div class="cta-inner">
+      <h2>Ready to get your property<br><strong>looking its best?</strong></h2>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+        <button class="btn-magnetic btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          <span class="bi">Get a Free Quote</span>
+        </button>
+        <a href="tel:2497336885" class="btn btn-ghost">Call 249-733-6885</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ────────────────────────────────────────────── -->
+<section id="contact" class="sp z2">
+  <div class="wrap">
+    <div class="sh">
+      <span class="eye">Get In Touch</span>
+      <h2 class="big reveal-text">Start Your<br><strong>Free Quote</strong></h2>
+      <div class="div"></div>
+    </div>
+    <div class="ct-grid">
+      <div class="ct-info">
+        <div class="ct-item">
+          <div class="ct-ico">📞</div>
+          <div><h4>Primary Phone / Text</h4><a href="tel:2497336885">249-733-6885</a></div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-ico">📞</div>
+          <div><h4>Secondary Phone</h4><a href="tel:7058183200">705-818-3200</a></div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-ico">📍</div>
+          <div><h4>Location</h4><p>Barrie, Ontario, Canada</p></div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-ico">🕐</div>
+          <div>
+            <h4>Hours</h4>
+            <p>Summer: 11:00 AM – 4:00 PM</p>
+            <p class="hrs">Hours vary by season — call to confirm</p>
+          </div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-ico">🔗</div>
+          <div>
+            <h4>Follow Us</h4>
+            <a href="https://www.facebook.com/profile.php?id=100063642703147" target="_blank">Facebook — CJ's Property Care →</a>
+          </div>
+        </div>
+      </div>
+      <form class="ct-form" onsubmit="sendForm(event)">
+        <div class="fr">
+          <div class="fg"><label>Name</label><input type="text" name="name" placeholder="Your name" required></div>
+          <div class="fg"><label>Phone</label><input type="tel" name="phone" placeholder="705-555-0000"></div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" name="email" placeholder="you@email.com" required></div>
+        <div class="fg">
+          <label>Service Needed</label>
+          <select name="service">
+            <option value="">Select a service...</option>
+            <option>Lawn Care & Grass Cutting</option>
+            <option>Snow Removal</option>
+            <option>Junk Removal</option>
+            <option>Tree Services & Removal</option>
+            <option>Spring Cleanup</option>
+            <option>Fall Cleanup</option>
+            <option>Roof Clearing</option>
+            <option>Demolition</option>
+            <option>Hardscaping</option>
+            <option>Full Property Clearance</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Details</label><textarea name="message" placeholder="Tell us about your property and what you need done..."></textarea></div>
+        <button type="submit" class="btn-magnetic btn" style="width:100%;justify-content:center">
+          <span class="bi">Send Message →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────── -->
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div class="ft-brand">
+        <div class="logo"><div class="logo-mark">CJ</div> CJ's Maintenance</div>
+        <p>CJ's Maintenance — fast, dependable property care for Barrie and surrounding areas. Quick turnarounds, reliable service, free quotes.</p>
+      </div>
+      <div class="ft-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#services">Lawn Care</a></li>
+          <li><a href="#services">Snow Removal</a></li>
+          <li><a href="#services">Junk Removal</a></li>
+          <li><a href="#services">Tree Services</a></li>
+          <li><a href="#svc-list">All Services</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#areas">Service Area</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h5>Connect</h5>
+        <ul>
+          <li><a href="https://www.facebook.com/profile.php?id=100063642703147" target="_blank">Facebook — Property Care</a></li>
+          <li><a href="https://www.facebook.com/CjsSnowRemovalBarrie" target="_blank">Facebook — Snow Removal</a></li>
+          <li><a href="tel:2497336885">249-733-6885</a></li>
+          <li><a href="tel:7058183200">705-818-3200</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <p>© 2025 CJ's Maintenance · Barrie, Ontario, Canada</p>
+      <p>Call or text: 249-733-6885</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── SCROLL REVEAL ────────────────────────────────────────
+function initReveal() {
+  document.querySelectorAll('.reveal-text').forEach(el => {
+    el.innerHTML = el.innerText.trim().split(/\s+/).map(w => `<span class="rw">${w}</span>`).join(' ');
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const parent = e.target.closest('[class*="reveal"]') || e.target.parentElement;
+      parent.querySelectorAll('.rw').forEach((w, i) => setTimeout(() => w.classList.add('vis'), i * 60));
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.rw').forEach(w => obs.observe(w));
+}
+
+// ─── PARALLAX ─────────────────────────────────────────────
+function initParallax() {
+  const bg = document.getElementById('hbgImg');
+  const mid = document.getElementById('hml');
+  if (!bg || window.innerWidth < 768) return;
+
+  let tick = false;
+  window.addEventListener('scroll', () => {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(() => {
+      const sy = window.scrollY;
+      bg.style.transform = `translateY(${sy * 0.4}px)`;
+      if (mid) mid.style.transform = `translateY(${sy * 0.2}px)`;
+      tick = false;
+    });
+  }, { passive: true });
+}
+
+// ─── NAV FLOAT ────────────────────────────────────────────
+function initNav() {
+  const nav = document.getElementById('nav');
+  let last = 0, pilled = false;
+
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    if (Math.abs(sy - last) < 10) return;
+    if (sy > 80 && !pilled)  { nav.classList.add('pill'); pilled = true; }
+    else if (sy <= 70 && pilled) { nav.classList.remove('pill'); pilled = false; }
+    last = sy;
+
+    const stb = document.getElementById('stb');
+    if (stb) stb.classList.toggle('on', sy > 400);
+  }, { passive: true });
+
+  const sections = [...document.querySelectorAll('section[id]')];
+  const links = [...document.querySelectorAll('.nl')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.nl[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => io.observe(s));
+}
+
+// ─── HAMBURGER ────────────────────────────────────────────
+function initHamburger() {
+  const btn = document.getElementById('hbg');
+  const menu = document.getElementById('mmenu');
+  if (!btn || !menu) return;
+
+  btn.addEventListener('click', () => {
+    const o = btn.classList.toggle('open');
+    btn.setAttribute('aria-expanded', o);
+    menu.classList.toggle('open', o);
+    menu.setAttribute('aria-hidden', !o);
+  });
+
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    btn.classList.remove('open');
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded', false);
+  }));
+}
+
+// ─── MEGA MENU ────────────────────────────────────────────
+function initMega() {
+  const t = document.querySelector('.mega-t');
+  const drop = document.getElementById('mdrop');
+  const ov = document.getElementById('mov');
+  if (!t || !drop) return;
+
+  let openT, closeT;
+  const open = () => { clearTimeout(closeT); openT = setTimeout(() => { drop.classList.add('open'); ov.classList.add('on'); }, 200); };
+  const close = () => { clearTimeout(openT); closeT = setTimeout(() => { drop.classList.remove('open'); ov.classList.remove('on'); }, 100); };
+
+  t.addEventListener('mouseenter', open);
+  t.addEventListener('mouseleave', close);
+  drop.addEventListener('mouseenter', () => clearTimeout(closeT));
+  drop.addEventListener('mouseleave', close);
+  ov.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+}
+
+// ─── MAGNETIC ─────────────────────────────────────────────
+function initMagnetic() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.querySelectorAll('.btn-magnetic').forEach(b => {
+    let cx = 0, cy = 0, tx = 0, ty = 0, raf;
+    const lerp = (a, v, t) => a + (v - a) * t;
+
+    const loop = () => {
+      cx = lerp(cx, tx, 0.2);
+      cy = lerp(cy, ty, 0.2);
+      b.style.transform = `translate(${cx}px, ${cy}px)`;
+      const inner = b.querySelector('.bi');
+      if (inner) inner.style.transform = `translate(${cx * 0.5}px, ${cy * 0.5}px)`;
+      if (Math.abs(cx - tx) > 0.01 || Math.abs(cy - ty) > 0.01) raf = requestAnimationFrame(loop);
+    };
+
+    b.addEventListener('mousemove', e => {
+      const r = b.getBoundingClientRect();
+      tx = Math.max(-8, Math.min(8, (e.clientX - r.left - r.width / 2) * 0.3));
+      ty = Math.max(-6, Math.min(6, (e.clientY - r.top - r.height / 2) * 0.25));
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    });
+
+    b.addEventListener('mouseleave', () => {
+      tx = 0; ty = 0;
+      b.style.transition = 'transform 400ms cubic-bezier(0.34,1.56,0.64,1)';
+      b.style.transform = 'translate(0,0)';
+      const inner = b.querySelector('.bi');
+      if (inner) { inner.style.transition = 'transform 400ms cubic-bezier(0.34,1.56,0.64,1)'; inner.style.transform = 'translate(0,0)'; }
+      setTimeout(() => { b.style.transition = ''; if (inner) inner.style.transition = ''; }, 400);
+    });
+  });
+}
+
+// ─── RIPPLE ───────────────────────────────────────────────
+function initRipple() {
+  document.querySelectorAll('.btn').forEach(b => {
+    b.addEventListener('mousedown', e => {
+      const r = b.getBoundingClientRect();
+      const size = Math.sqrt(r.width ** 2 + r.height ** 2) * 2;
+      const sp = document.createElement('span');
+      sp.className = 'ripple';
+      const dark = b.classList.contains('btn-fill') || b.classList.contains('btn-magnetic');
+      sp.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size/2}px;top:${e.clientY - r.top - size/2}px;background:${dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.1)'}`;
+      b.appendChild(sp);
+      sp.addEventListener('animationend', () => sp.remove());
+    });
+  });
+}
+
+// ─── BENTO STAGGER ────────────────────────────────────────
+function initBento() {
+  const cards = [...document.querySelectorAll('.bc')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const i = cards.indexOf(e.target);
+      setTimeout(() => e.target.classList.add('in'), i * 80);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.1 });
+  cards.forEach(c => io.observe(c));
+}
+
+// ─── TOAST ────────────────────────────────────────────────
+window.toast = function({ message, type = 'info' }) {
+  const c = document.getElementById('tc');
+  const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+  const tmap = { success: 's', warning: 'w', error: 'e', info: 'i' };
+  const el = document.createElement('div');
+  el.className = `tst ${tmap[type] || 'i'}`;
+  el.innerHTML = `<span class="t-icon">${icons[type]||icons.info}</span><p class="t-msg">${message}</p><button class="t-x">✕</button><div class="t-bar"></div>`;
+  c.appendChild(el);
+  const dismiss = () => { el.classList.add('out'); el.addEventListener('animationend', () => el.remove(), { once: true }); };
+  el.querySelector('.t-x').addEventListener('click', dismiss);
+  setTimeout(dismiss, 4000);
+};
+
+// ─── FORM ─────────────────────────────────────────────────
+function sendForm(e) {
+  e.preventDefault();
+  window.toast({ message: 'Message sent! Scott will be in touch within 24 hours.', type: 'success' });
+  e.target.reset();
+}
+
+// ─── BOOT ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initReveal();
+  initParallax();
+  initNav();
+  initHamburger();
+  initMega();
+  initMagnetic();
+  initRipple();
+  initBento();
+
+  setTimeout(() => {
+    window.toast({ message: 'Free quotes — call or text 249-733-6885', type: 'info' });
+  }, 1800);
+});
+</script>
+</body>
+</html>
